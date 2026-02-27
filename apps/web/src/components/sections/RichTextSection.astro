@@ -1,0 +1,18 @@
+---
+import { PortableText } from "astro-portabletext";
+import type { PortableTextProps } from "astro-portabletext/types";
+
+interface Props {
+  content: PortableTextProps["value"];
+}
+
+const { content } = Astro.props;
+---
+
+<section class="container mx-auto px-6">
+  <div
+    class="prose prose-slate prose-lg md:prose-xl max-w-4xl prose-headings:font-black prose-headings:tracking-tight prose-a:no-underline hover:prose-a:underline prose-a:text-blue-600"
+  >
+    <PortableText value={content} />
+  </div>
+</section>

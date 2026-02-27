@@ -1,0 +1,48 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SectionRenderer from "@/components/sections/SectionRenderer.astro";
+import { getSettings, getPageBySlug } from "@/lib/api";
+import { urlFor } from "@/lib/image";
+import type { SanityImage } from "@/types/sanity";
+
+// Hämta globala inställningar och data för startsidan (slug: "/")
+const settings = await getSettings();
+const page = await getPageBySlug("/");
+
+if (!page) {
+  console.warn(
+    "Kunde inte hitta en sida med slug '/'. Skapa en i Sanity Studio!",
+  );
+}
+
+// Hitta första bilden i Hero-sektionen för preloading
+const heroSection = page?.sections?.find(
+  (s: { _type: string }) => s._type === "hero",
+) as { images?: SanityImage[] } | undefined;
+const firstHeroImage = heroSection?.images?.[0];
+const preloadImageUrl = firstHeroImage
+  ? urlFor(firstHeroImage).width(800).url()
+  : undefined;
+---
+
+<BaseLayout
+  title={page?.title || "Startsida"}
+  settings={settings}
+  seo={page?.seo}
+  preloadImage={preloadImageUrl}
+>
+  {
+    page ? (
+      <SectionRenderer sections={page.sections} slug="/" />
+    ) : (
+      <div class="flex flex-col items-center justify-center min-h-[60vh] text-center px-6">
+        <h1 class="text-2xl font-bold text-slate-400 italic">
+          Här var det tomt...
+        </h1>
+        <p class="mt-2 text-slate-500">
+          Skapa en sida med sluggen "/" i Sanity Studio för att se innehåll här.
+        </p>
+      </div>
+    )
+  }
+</BaseLayout>

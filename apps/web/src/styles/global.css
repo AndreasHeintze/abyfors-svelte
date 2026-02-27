@@ -1,0 +1,90 @@
+/* Local Fonts (Self-hosted via Fontsource) */
+@import "@fontsource/roboto-condensed/latin-400-italic.css";
+@import "@fontsource-variable/inter";
+
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@font-face {
+  font-family: "Roboto Condensed Fallback";
+  src: local("Arial Italic"), local("Helvetica");
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 82%;
+}
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading:
+    "Roboto Condensed", "Roboto Condensed Fallback", ui-sans-serif, system-ui,
+    sans-serif;
+  --color-brand: var(--color-blue-600);
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-33.33%);
+    }
+  }
+  --animate-marquee: marquee 40s linear infinite;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-style: italic;
+    letter-spacing: -0.03em;
+  }
+}
+
+/* Custom prose overrides */
+.prose {
+  --tw-prose-headings: var(--color-slate-900);
+  --tw-prose-links: var(--color-blue-600);
+  --tw-prose-bold: var(--color-slate-900);
+}
+
+.prose h1,
+.prose h2,
+.prose h3 {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.03em;
+}
+
+.pswp-caption-content {
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* Responsive Background Image Utilities */
+.bg-image-responsive {
+  background-image: var(--mobile-bg);
+}
+
+@media (min-width: 768px) {
+  .bg-image-responsive {
+    background-image: var(--desktop-bg);
+  }
+}
+
+/*
+  Astro Runtime Styles - Added here to prevent injection in <body> for W3C compliance
+*/
+astro-island,
+astro-slot,
+astro-static-slot {
+  display: contents;
+}

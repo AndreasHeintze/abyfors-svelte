@@ -1,0 +1,46 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SectionRenderer from "@/components/sections/SectionRenderer.astro";
+import { getSettings, getPageBySlug, getAllPages } from "@/lib/api";
+import { urlFor } from "@/lib/image";
+import type { SanityImage } from "@/types/sanity";
+
+interface PageSlug {
+  slug: string;
+}
+
+export async function getStaticPaths() {
+  const pages = await getAllPages();
+  return pages
+    .filter((page: PageSlug) => page.slug !== "/") // Startsidan hanteras av index.astro
+    .map((page: PageSlug) => ({
+      params: { slug: page.slug },
+    }));
+}
+
+const { slug } = Astro.params;
+const settings = await getSettings();
+const page = await getPageBySlug(slug as string);
+
+if (!page) {
+  return Astro.redirect("/404");
+}
+
+// Hitta första bilden i Hero-sektionen för preloading
+const heroSection = page?.sections?.find(
+  (s: { _type: string }) => s._type === "hero",
+) as { images?: SanityImage[] } | undefined;
+const firstHeroImage = heroSection?.images?.[0];
+const preloadImageUrl = firstHeroImage
+  ? urlFor(firstHeroImage).width(800).url()
+  : undefined;
+---
+
+<BaseLayout
+  title={page.title}
+  settings={settings}
+  seo={page.seo}
+  preloadImage={preloadImageUrl}
+>
+  <SectionRenderer sections={page.sections} slug={slug} />
+</BaseLayout>

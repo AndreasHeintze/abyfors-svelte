@@ -1,0 +1,27 @@
+---
+import { urlFor } from "@/lib/image";
+import type { SanityImage } from "@/types/sanity";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  image?: SanityImage;
+  isLast?: boolean;
+}
+
+const { image, isLast } = Astro.props;
+const mobileImageUrl = image?.asset ? urlFor(image).width(1000).url() : "";
+const desktopImageUrl = image?.asset ? urlFor(image).width(2000).url() : "";
+---
+
+{
+  image?.asset && (
+    <div
+      class={cn(
+        "bg-scroll md:bg-fixed bg-center bg-cover min-h-80 md:min-h-125",
+        "bg-image-responsive",
+        isLast && "mb-40 md:mb-80",
+      )}
+      style={`--mobile-bg: url(${mobileImageUrl}); --desktop-bg: url(${desktopImageUrl});`}
+    />
+  )
+}

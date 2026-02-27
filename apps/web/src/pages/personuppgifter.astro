@@ -1,0 +1,96 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getSettings } from "@/lib/api";
+
+const settings = await getSettings();
+const contactEmail = settings?.email || "info@abyfors.se";
+---
+
+<BaseLayout title="Hantering av personuppgifter (GDPR)" settings={settings}>
+  <article class="container mx-auto px-6 py-16 md:py-24">
+    <header class="mb-12">
+      <h1
+        class="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl"
+      >
+        Hantering av personuppgifter (GDPR)
+      </h1>
+      <p class="mt-4 text-lg text-slate-600">
+        Information om hur Åby Byaråd hanterar bilder och personuppgifter på
+        webbplatsen.
+      </p>
+    </header>
+
+    <div class="prose prose-slate prose-lg max-w-none">
+      <section class="mb-10">
+        <h2 class="text-2xl font-semibold text-slate-900 mb-4">Inledning</h2>
+        <p class="text-slate-700 leading-relaxed mb-4">
+          För Åby Byaråd är din personliga integritet viktig. Vi strävar efter
+          att vara transparenta med hur vi använder de uppgifter vi samlar in
+          eller publicerar på vår webbplats, www.abyfors.se.
+        </p>
+      </section>
+
+      <section class="mb-10">
+        <h2 class="text-2xl font-semibold text-slate-900 mb-4">
+          Bilder och identifierbara personer
+        </h2>
+        <p class="text-slate-700 leading-relaxed mb-4">
+          Bilder där enskilda personer kan identifieras räknas enligt GDPR som
+          personuppgifter. På vår webbplats, och särskilt i vårt bildarkiv,
+          publicerar vi bilder från byns gemensamma aktiviteter, evenemang och
+          historiska dokumentation.
+        </p>
+        <p class="text-slate-700 leading-relaxed mb-4">
+          Vår lagliga grund för att publicera dessa bilder är <strong
+            >intresseavvägning</strong
+          >. Vi bedömer att intresset av att dokumentera och visa upp
+          föreningens verksamhet och byns gemenskap väger tyngre än den
+          enskildes integritetsintresse, under förutsättning att bilderna inte
+          är kränkande eller visar personer i känsliga situationer.
+        </p>
+      </section>
+
+      <section class="mb-10">
+        <h2 class="text-2xl font-semibold text-slate-900 mb-4">
+          Dina rättigheter
+        </h2>
+        <p class="text-slate-700 leading-relaxed mb-4">
+          Du har alltid rätt att få veta vilka uppgifter vi har om dig och hur
+          de används. Du har även rätt att invända mot vår behandling av dina
+          personuppgifter.
+        </p>
+        <p class="text-slate-700 leading-relaxed font-medium mb-4">
+          Rätten att bli bortglömd:
+        </p>
+        <p class="text-slate-700 leading-relaxed mb-4">
+          Om du förekommer på en bild på webbplatsen och önskar att denna tas
+          bort, har du rätt att begära detta. Vi kommer då skyndsamt att radera
+          bilden eller maskera din person så att du inte längre är
+          identifierbar.
+        </p>
+      </section>
+
+      <section class="mb-10">
+        <h2 class="text-2xl font-semibold text-slate-900 mb-4">Kontakt</h2>
+        <p class="text-slate-700 leading-relaxed mb-4">
+          Har du frågor om vår hantering av personuppgifter eller vill du begära
+          att en bild tas bort? Kontakta oss på:
+        </p>
+        <p class="text-slate-900 font-semibold text-xl">
+          <a
+            href={`mailto:${contactEmail}`}
+            class="hover:text-blue-600 transition-colors"
+          >
+            {contactEmail}
+          </a>
+        </p>
+      </section>
+
+      <footer class="mt-16 pt-8 border-t border-slate-200">
+        <p class="text-sm text-slate-500 italic">
+          Senast uppdaterad: 22 februari 2026
+        </p>
+      </footer>
+    </div>
+  </article>
+</BaseLayout>

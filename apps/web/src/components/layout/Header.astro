@@ -1,0 +1,69 @@
+---
+import { urlFor } from "@/lib/image";
+import type { Settings } from "@/types/sanity";
+import MobileNav from "./MobileNav";
+
+interface Props {
+  settings: Settings;
+}
+
+const { settings } = Astro.props;
+---
+
+<header
+  class="fixed top-0 z-40 w-full shadow-md bg-white/70 backdrop-blur-md lg:block"
+>
+  <div
+    class="container mx-auto flex items-center justify-center lg:justify-between px-6 py-4"
+  >
+    <a
+      href="/"
+      aria-label="Till startsidan"
+      title="Till startsidan"
+      class="flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 rounded-md transition-all"
+    >
+      {
+        settings?.logo && settings.logo.asset ? (
+          <img
+            src={
+              settings.logo.asset.extension === "svg"
+                ? settings.logo.asset.url
+                : urlFor(settings.logo).url()
+            }
+            alt={settings.title + " Logo" || "Logotyp"}
+            width={settings.logo.asset.metadata?.dimensions?.width || 1568}
+            height={settings.logo.asset.metadata?.dimensions?.height || 656}
+            class="h-16 w-auto"
+          />
+        ) : (
+          <span class="text-xl font-black tracking-tight text-slate-900 uppercase">
+            {settings?.title || "Åby Byaråd"}
+          </span>
+        )
+      }
+    </a>
+
+    <nav class="hidden items-center gap-8 lg:flex" aria-label="Huvudmeny">
+      {
+        settings?.mainNav?.map((item) => (
+          <a
+            href={item.path}
+            class="whitespace-nowrap text-lg font-semibold text-slate-600 transition-colors hover:text-blue-600 outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-8 rounded-sm"
+          >
+            {item.title}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+{
+  /* MobileNav visas alltid, men dess innehåll har uppdaterats för att inkludera loggan */
+}
+<MobileNav
+  client:only="react"
+  items={settings?.mainNav || []}
+  title={settings?.title}
+  logo={settings?.logo}
+/>

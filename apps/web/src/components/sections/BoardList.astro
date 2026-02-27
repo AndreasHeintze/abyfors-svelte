@@ -1,0 +1,103 @@
+---
+import { urlFor } from "@/lib/image";
+import type { SanityImage } from "@/types/sanity";
+
+interface Member {
+  name: string;
+  role?: string;
+  email?: string;
+  phone?: string;
+  bio?: string;
+  image?: SanityImage;
+}
+
+interface Props {
+  members?: Member[];
+}
+
+const { members = [] } = Astro.props;
+---
+
+<section class="container mx-auto px-6 mb-30">
+  <div
+    class="grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+  >
+    {
+      members.map((member) => (
+        <div class="group flex flex-col overflow-hidden shadow-md hover:shadow-lg transition-all bg-white rounded-lg">
+          {/* Image Container */}
+          <div class="relative aspect-4/5 overflow-hidden bg-slate-100 transition-all duration-500">
+            {member.image && member.image.asset ? (
+              <img
+                src={urlFor(member.image).width(800).height(1000).url()}
+                alt={member.name}
+                class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+            ) : (
+              <div class="flex h-full w-full items-center justify-center text-slate-300">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-20 w-20"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <title>Profilbild saknas</title>
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                  />
+                </svg>
+              </div>
+            )}
+          </div>
+
+          {/* Content */}
+          <div class="space-y-2 p-4">
+            <h2
+              class="truncate font-heading text-3xl italic tracking-tight text-slate-900"
+              title={member.name}
+            >
+              {member.name}
+            </h2>
+            {member.role && (
+              <p class="text-sm font-bold tracking-widest text-blue-600 uppercase">
+                {member.role}
+              </p>
+            )}
+
+            <div class="pt-4 space-y-1">
+              {member.email && (
+                <a
+                  href={`mailto:${member.email}`}
+                  class="block text-sm text-slate-600 hover:text-blue-600 transition-colors underline underline-offset-4 decoration-slate-200 hover:decoration-blue-600"
+                >
+                  {member.email}
+                </a>
+              )}
+              {member.phone && (
+                <a
+                  href={`tel:${member.phone}`}
+                  class="text-sm text-slate-500 hover:underline"
+                >
+                  {member.phone}
+                </a>
+              )}
+            </div>
+
+            {member.bio && (
+              <p
+                class="mt-4 text-slate-600 leading-relaxed text-sm max-w-xs"
+                title={member.bio}
+              >
+                {member.bio}
+              </p>
+            )}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>

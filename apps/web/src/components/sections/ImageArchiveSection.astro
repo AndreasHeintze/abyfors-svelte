@@ -1,0 +1,70 @@
+---
+import ImageArchive, { type ArchiveImage } from "./ImageArchive";
+
+interface Props {
+  imagesPerPage?: number;
+  images?: ArchiveImage[];
+}
+
+const { imagesPerPage = 12, images = [] } = Astro.props;
+---
+
+<section class="container mx-auto px-6">
+  <ImageArchive
+    client:load
+    initialImages={images}
+    imagesPerPage={imagesPerPage}
+  />
+</section>
+
+<style is:global>
+  /* PhotoSwipe Root Z-index - Ensure it's above the site header */
+  .pswp {
+    z-index: 2000;
+  }
+
+  /* CUSTOM CAPTION OVERLAY */
+  .pswp__custom-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 60px 24px 24px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+    color: white;
+    text-align: center;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  .pswp-caption-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Compact layout for landscape/mobile views */
+  @media (max-height: 500px) {
+    .pswp__custom-caption {
+      padding: 30px 16px 12px;
+    }
+    .pswp-caption-inner {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 16px;
+    }
+    .pswp-caption-inner h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0;
+    }
+    .pswp-caption-inner p {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Ensure PhotoSwipe fills the screen completely */
+  .pswp__img {
+    max-width: none;
+  }
+</style>

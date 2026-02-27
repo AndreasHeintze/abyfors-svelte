@@ -1,0 +1,95 @@
+---
+import { urlFor } from "@/lib/image";
+import type { SanityImage } from "@/types/sanity";
+
+interface Props {
+  videoUrl?: string;
+  videoType?: "embed" | "file";
+  poster?: SanityImage;
+}
+
+const { videoUrl, videoType = "embed", poster } = Astro.props;
+
+// Enkel funktion för att avgöra om det är YouTube eller Vimeo för embed
+const isYoutube =
+  videoUrl?.includes("youtube.com") || videoUrl?.includes("youtu.be");
+const isVimeo = videoUrl?.includes("vimeo.com");
+
+// Hjälpfunktion för att transformera YouTube/Vimeo URLs till embed-format om de inte redan är det
+function getEmbedUrl(url: string) {
+  if (
+    url.includes("youtube.com/embed/") ||
+    url.includes("player.vimeo.com/video/")
+  ) {
+    return url;
+  }
+
+  if (isYoutube) {
+    const videoId = url.split("v=")[1] || url.split("/").pop();
+    return `https://www.youtube.com/embed/${videoId}`;
+  }
+
+  if (isVimeo) {
+    const videoId = url.split("/").pop();
+    return `https://player.vimeo.com/video/${videoId}`;
+  }
+
+  return url;
+}
+
+const finalVideoUrl = videoUrl ? getEmbedUrl(videoUrl) : null;
+const posterUrl = poster ? urlFor(poster).url() : undefined;
+---
+
+<section class="container mx-auto px-6">
+  <div
+    class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-100 shadow-xl ring-1 ring-slate-200"
+  >
+    {
+      videoUrl ? (
+        videoType === "embed" ? (
+          <iframe
+            src={finalVideoUrl}
+            class="absolute inset-0 w-full h-full border-0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            title="Video"
+          />
+        ) : (
+          <video
+            src={videoUrl}
+            poster={posterUrl}
+            class="absolute inset-0 w-full h-full object-cover"
+            controls
+          >
+            Din webbläsare stöder inte video-taggen.
+          </video>
+        )
+      ) : (
+        <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-400 p-8 text-center">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="64"
+            height="64"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="mb-4 opacity-50"
+          >
+            <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.934a.5.5 0 0 0-.777-.416L16 11" />
+            <rect width="14" height="12" x="2" y="6" rx="2" />
+          </svg>
+          <p class="font-medium text-lg">Videospelare förberedd</p>
+          <p class="text-sm max-w-xs mt-2">
+            När videofilen är klar kommer den att visas här. Vi har stöd för
+            både inbäddad video (YouTube/Vimeo) och direktuppspelning av
+            videofiler.
+          </p>
+        </div>
+      )
+    }
+  </div>
+</section>

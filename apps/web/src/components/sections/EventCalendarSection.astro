@@ -1,0 +1,19 @@
+---
+import EventCalendar, { type SanityEvent } from "./EventCalendar";
+
+interface Props {
+  events?: SanityEvent[];
+}
+
+const { events = [] } = Astro.props;
+
+// Skapa en stabil referenstid vid bygget (SSG) låst till svensk tidszon
+const now = new Date().toLocaleString("sv-SE", {
+  timeZone: "Europe/Stockholm",
+});
+const nowIso = new Date(now).toISOString();
+---
+
+<section class="container mx-auto px-6 pb-24">
+  <EventCalendar client:visible events={events} buildTimeIso={nowIso} />
+</section>

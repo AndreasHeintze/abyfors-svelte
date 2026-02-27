@@ -1,0 +1,161 @@
+---
+import { PortableText } from "astro-portabletext";
+import type { PortableTextProps } from "astro-portabletext/types";
+import HeroSlider from "./HeroSlider";
+import type { SanityImage } from "@/types/sanity";
+import { cn } from "@/lib/utils";
+import { urlFor } from "@/lib/image";
+
+interface Props {
+  preTitle?: string;
+  title: string;
+  description?: PortableTextProps["value"];
+  images?: SanityImage[];
+  textSide?: "left" | "right";
+  slug: string;
+}
+
+// Props
+const {
+  preTitle,
+  title,
+  description,
+  images = [],
+  textSide = "left",
+  slug = "/",
+} = Astro.props;
+
+const hasSingleImage = images?.length === 1;
+const firstImage = hasSingleImage ? images[0] : null;
+
+// Base dimensions for Sanity URL optimization
+const imageMaxWidth = firstImage?.maxWidth || 1200;
+
+// Handle image URL and SVG extension
+const isSvg = firstImage?.asset?.extension === "svg";
+const imageUrl = firstImage
+  ? isSvg
+    ? urlFor(firstImage).url()
+    : urlFor(firstImage).width(imageMaxWidth).url()
+  : "";
+
+// Style object for the image
+const imageStyle: Record<string, string> = {};
+if (firstImage?.maxWidth) {
+  imageStyle.maxWidth = `${firstImage.maxWidth}px`;
+  imageStyle.width = "100%";
+}
+if (firstImage?.maxHeight) {
+  imageStyle.maxHeight = `${firstImage.maxHeight}px`;
+  imageStyle.objectFit = "contain";
+}
+if (Object.keys(imageStyle).length > 0) {
+  imageStyle.height = "auto";
+}
+
+// Hämta första bilden för statisk rendering (LCP)
+const firstImageInArray = images?.[0];
+const staticImageUrl = firstImageInArray
+  ? urlFor(firstImageInArray).width(1000).url()
+  : imageUrl;
+
+// Generera srcset-sträng för att matcha HeroSlider och ge PageSpeed rätt storlek
+const staticSrcset = firstImageInArray
+  ? `${urlFor(firstImageInArray).width(400).url()} 400w, ${urlFor(firstImageInArray).width(800).url()} 800w, ${urlFor(firstImageInArray).width(1200).url()} 1200w`
+  : "";
+
+const hasConstraints = !!(firstImage?.maxWidth || firstImage?.maxHeight);
+---
+
+<section
+  class={cn("container mx-auto px-6", slug === "/" ? "pt-16 pb-24" : "py-16")}
+>
+  <div
+    class={cn(
+      "flex flex-col gap-12 lg:gap-20 md:flex-row",
+      textSide === "right" && "md:flex-row-reverse",
+    )}
+  >
+    {/* Text Content */}
+    <div
+      class={cn(
+        "flex-1 text-center md:text-left",
+        slug === "/" ? "space-y-6" : "space-y-2",
+      )}
+    >
+      {
+        preTitle && (
+          <span class="inline-block text-sm font-bold tracking-widest text-blue-600 uppercase">
+            {preTitle}
+          </span>
+        )
+      }
+      <h1
+        class={cn(
+          "font-heading text-5xl tracking-tighter text-slate-900",
+          slug === "/" ? "sm:text-7xl lg:text-[90px]" : "md:text-7xl",
+        )}
+      >
+        {title}
+      </h1>
+      {
+        description && (
+          <div class="prose prose-slate prose-lg text-center md:text-left text-slate-600 md:text-xl leading-relaxed mx-auto md:mx-0 prose-ul:text-left prose-ul:inline-block prose-li:text-left prose-ul:mt-0 prose-p:mb-0">
+            <PortableText value={description} />
+          </div>
+        )
+      }
+    </div>
+
+    {/* Image Slider Content */}
+    {
+      images?.length > 0 && (
+        <div
+          class={cn(
+            "w-full flex-1 flex relative",
+            hasConstraints &&
+              (textSide === "left"
+                ? "justify-center md:justify-end"
+                : "justify-center md:justify-start"),
+          )}
+        >
+          {/* Alltid rendera den första bilden statiskt i Astro för snabbast möjliga LCP */}
+          <div
+            class={cn(
+              slug === "/" &&
+                "relative aspect-square w-full overflow-hidden bg-slate-100 shadow-2xl md:aspect-4/5 2xl:aspect-4/3 border-14 border-white",
+            )}
+          >
+            <img
+              src={staticImageUrl}
+              srcset={staticSrcset}
+              sizes="(max-width: 768px) 100vw, 50vw"
+              alt={firstImageInArray?.alt || "Hero bild"}
+              style={imageStyle}
+              fetchpriority="high"
+              loading="eager"
+              width={
+                firstImageInArray?.asset?.metadata?.dimensions?.width || 1200
+              }
+              height={
+                firstImageInArray?.asset?.metadata?.dimensions?.height || 800
+              }
+              class={cn("object-cover w-full h-full")}
+            />
+
+            {/* Om det finns fler än 1 bild, ladda slidern som ett overlay efteråt */}
+            {images.length > 1 && (
+              <div class="absolute inset-0 z-10">
+                <HeroSlider
+                  client:visible
+                  images={images}
+                  firstImageOptimizedUrl={staticImageUrl}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>

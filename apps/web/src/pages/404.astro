@@ -1,0 +1,39 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getSettings } from "@/lib/api";
+
+const settings = await getSettings();
+---
+
+<BaseLayout title="Sidan hittades inte" settings={settings}>
+  <div
+    class="flex flex-col items-center justify-center min-h-[70vh] text-center px-6"
+  >
+    <div class="space-y-6 max-w-lg">
+      <h1
+        class="font-heading text-7xl md:text-9xl font-black text-blue-600/20 italic tracking-tighter"
+      >
+        404
+      </h1>
+      <div class="space-y-2">
+        <h2
+          class="text-3xl md:text-4xl font-heading italic tracking-tight text-slate-900"
+        >
+          Hoppsan! Här var det tomt.
+        </h2>
+        <p class="text-lg text-slate-600 leading-relaxed">
+          Sidan du letar efter verkar ha tagit en promenad i skogen eller
+          flyttat till en ny adress.
+        </p>
+      </div>
+      <div class="pt-8">
+        <a
+          href="/"
+          class="inline-block bg-blue-600 text-white font-bold px-8 py-4 rounded-full shadow-lg hover:bg-blue-700 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 uppercase tracking-widest text-sm"
+        >
+          Tillbaka till hemmet
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

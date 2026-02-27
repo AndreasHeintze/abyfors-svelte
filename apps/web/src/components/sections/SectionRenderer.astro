@@ -1,0 +1,89 @@
+---
+import type { ComponentProps } from "astro/types";
+// biome-ignore lint/style/useImportType: Biome incorrectly identifies these as only types despite JSX usage
+import AssociationList from "./AssociationList.astro";
+// biome-ignore lint/style/useImportType: Biome incorrectly identifies these as only types despite JSX usage
+import BackgroundImage from "./BackgroundImage.astro";
+// biome-ignore lint/style/useImportType: Biome incorrectly identifies these as only types despite JSX usage
+import BoardList from "./BoardList.astro";
+// biome-ignore lint/style/useImportType: Biome incorrectly identifies these as only types despite JSX usage
+import EventCalendarSection from "./EventCalendarSection.astro";
+// biome-ignore lint/style/useImportType: Biome incorrectly identifies these as only types despite JSX usage
+import EventMarqueeSection from "./EventMarqueeSection.astro";
+// biome-ignore lint/style/useImportType: Biome incorrectly identifies these as only types despite JSX usage
+import Hero from "./Hero.astro";
+// biome-ignore lint/style/useImportType: Biome incorrectly identifies these as only types despite JSX usage
+import ImageArchiveSection from "./ImageArchiveSection.astro";
+// biome-ignore lint/style/useImportType: Biome incorrectly identifies these as only types despite JSX usage
+import MembershipSection from "./MembershipSection.astro";
+// biome-ignore lint/style/useImportType: Biome incorrectly identifies these as only types despite JSX usage
+import RichTextSection from "./RichTextSection.astro";
+// biome-ignore lint/style/useImportType: Biome incorrectly identifies these as only types despite JSX usage
+import VideoSection from "./VideoSection.astro";
+
+type HeroProps = ComponentProps<typeof Hero>;
+type RichTextProps = ComponentProps<typeof RichTextSection>;
+type VideoProps = ComponentProps<typeof VideoSection>;
+type MembershipProps = ComponentProps<typeof MembershipSection>;
+type BackgroundImageProps = ComponentProps<typeof BackgroundImage>;
+type BoardListProps = ComponentProps<typeof BoardList>;
+type AssociationListProps = ComponentProps<typeof AssociationList>;
+type EventMarqueeProps = ComponentProps<typeof EventMarqueeSection>;
+type EventCalendarProps = ComponentProps<typeof EventCalendarSection>;
+type ImageArchiveProps = ComponentProps<typeof ImageArchiveSection>;
+
+type Section =
+  | ({ _type: "hero" } & HeroProps)
+  | ({ _type: "richTextSection" } & RichTextProps)
+  | ({ _type: "videoSection" } & VideoProps)
+  | ({ _type: "membershipSection" } & MembershipProps)
+  | ({ _type: "backgroundImage" } & BackgroundImageProps)
+  | ({ _type: "boardList" } & BoardListProps)
+  | ({ _type: "associationList" } & AssociationListProps)
+  | ({ _type: "eventMarquee" } & EventMarqueeProps)
+  | ({ _type: "eventCalendar" } & EventCalendarProps)
+  | ({ _type: "imageArchive" } & ImageArchiveProps);
+
+interface Props {
+  sections: Section[];
+  slug: string;
+}
+
+const { sections, slug } = Astro.props;
+---
+
+{
+  sections?.map((section, index) => {
+    const isLast = index === sections.length - 1;
+    switch (section._type) {
+      case "hero":
+        return <Hero {...section} slug={slug} />;
+      case "richTextSection":
+        return <RichTextSection {...section} />;
+      case "videoSection":
+        return <VideoSection {...section} />;
+      case "membershipSection":
+        return <MembershipSection {...section} />;
+      case "backgroundImage":
+        return <BackgroundImage {...section} isLast={isLast} />;
+      case "boardList":
+        return <BoardList {...section} />;
+      case "associationList":
+        return <AssociationList {...section} />;
+      case "eventMarquee":
+        return <EventMarqueeSection {...section} />;
+      case "eventCalendar":
+        return <EventCalendarSection {...section} />;
+      case "imageArchive":
+        return <ImageArchiveSection {...section} />;
+      default: {
+        const type = (section as { _type: string })._type;
+        return (
+          <div class="bg-slate-100 p-8 text-center text-slate-500 italic">
+            Sektionsmodul "{type}" är inte implementerad ännu.
+          </div>
+        );
+      }
+    }
+  })
+}

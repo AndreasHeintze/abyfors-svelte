@@ -1,0 +1,19 @@
+---
+import EventMarquee, { type MarqueeEvent } from "./EventMarquee";
+
+interface Props {
+  events?: MarqueeEvent[];
+}
+
+const { events = [] } = Astro.props;
+
+// Skapa en stabil referenstid vid bygget (SSG) låst till svensk tidszon
+const now = new Date().toLocaleString("sv-SE", {
+  timeZone: "Europe/Stockholm",
+});
+const nowIso = new Date(now).toISOString();
+---
+
+<div class="py-16 lg:py-24 bg-stone-200/50">
+  <EventMarquee client:visible events={events} buildTimeIso={nowIso} />
+</div>
